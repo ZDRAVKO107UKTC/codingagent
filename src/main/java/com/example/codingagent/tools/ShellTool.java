@@ -1,54 +1,57 @@
 package com.example.codingagent.tools;
 
-import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
 @Component
 public class ShellTool {
 
-    @Value("${agent.workspace}")
-    private String workspace;
+    private final Path workspacePath;
 
-    @Tool(description = "Run a shell command inside the coding workspace")
-    public String runCommand(String command) throws Exception {
-        ProcessBuilder builder = new ProcessBuilder();
+    public ShellTool(@Value("${agent.workspace}") String workspace) {
+        this.workspacePath = Path.of(workspace).toAbsolutePath().normalize();
+    }
 
-        if (System.getProperty("os.name").toLowerCase().contains("win")) {
-            builder.command("cmd.exe", "/c", command);
-        } else {
-            builder.command("bash", "-lc", command);
+    public String runCommand(String command) {
+
+        try {
+            ProcessBuilder builder = new ProcessBuilder();
+
+            if (System.getProperty("os.name").toLowerCase().contains("win")) {
+                builder.command("cmd.exe", "/c", command);
+            } else {
+                builder.command("bash", "-lc", command);
+            }
+
+            builder.directory(workspacePath.toFile());
+            builder.redirectErrorStream(true);
+
+            Process process = builder.start();
+
+            boolean finished = process.waitFor(60, TimeUnit.SECONDS);
+
+            if (!finished) {
+                process.destroyForcibly();
+                return "EXIT_CODE:-1\nOUTPUT:\nCommand timed out.";
+            }
+
+            String output;
+
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream())
+            )) {
+                output = String.join("\n", reader.lines().toList());
+            }
+
+            return "EXIT_CODE:" + process.exitValue() + "\nOUTPUT:\n" + output;
+
+        } catch (Exception e) {
+            return "EXIT_CODE:-1\nOUTPUT:\n" + e.getMessage();
         }
-
-        Path workDir = Path.of(workspace).toAbsolutePath().normalize();
-        Files.createDirectories(workDir);
-        builder.directory(workDir.toFile());
-        builder.redirectErrorStream(true);
-
-        Process process = builder.start();
-
-        // Read output concurrently to prevent pipe buffer deadlock when output is large
-        StringBuilder output = new StringBuilder();
-        Thread reader = Thread.startVirtualThread(() -> {
-            try (BufferedReader br = new BufferedReader(
-                    new InputStreamReader(process.getInputStream()))) {
-                br.lines().forEach(line -> output.append(line).append('\n'));
-            } catch (IOException ignored) {}
-        });
-
-        boolean finished = process.waitFor(20, TimeUnit.SECONDS);
-        if (!finished) {
-            process.destroyForcibly();
-            return "Command timed out.";
-        }
-        reader.join();
-        return output.toString().trim();
     }
 }

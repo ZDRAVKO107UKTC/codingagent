@@ -1,6 +1,7 @@
 package com.example.codingagent.executor;
 
 import com.example.codingagent.model.AgentAction;
+import com.example.codingagent.model.ExecutionResult;
 import com.example.codingagent.tools.FileTool;
 import com.example.codingagent.tools.ShellTool;
 import org.springframework.stereotype.Component;
@@ -11,23 +12,17 @@ import java.util.List;
 public class AgentExecutor {
 
     private final FileTool fileTool;
-
     private final ShellTool shellTool;
 
-    public AgentExecutor(
-            FileTool fileTool,
-            ShellTool shellTool
-    ) {
-
+    public AgentExecutor(FileTool fileTool, ShellTool shellTool) {
         this.fileTool = fileTool;
         this.shellTool = shellTool;
     }
 
-    public String executeMany(
-            List<AgentAction> actions
-    ) throws Exception {
+    public ExecutionResult executeMany(List<AgentAction> actions) {
 
         StringBuilder result = new StringBuilder();
+        boolean failed = false;
 
         for (AgentAction action : actions) {
 
@@ -35,55 +30,52 @@ public class AgentExecutor {
                     .append(action.getType())
                     .append(" ===\n");
 
-            result.append(
-                    execute(action)
-            );
+            String output = execute(action);
 
-            result.append("\n\n");
+            result.append(output).append("\n\n");
+
+            if (output.contains("EXIT_CODE:") && !output.contains("EXIT_CODE:0")) {
+                failed = true;
+            }
+
+            if (output.startsWith("ERROR:")) {
+                failed = true;
+            }
         }
 
-        return result.toString();
+        return new ExecutionResult(result.toString(), failed);
     }
 
-    private String execute(
-            AgentAction action
-    ) throws Exception {
+    private String execute(AgentAction action) {
 
-        switch (action.getType()) {
+        return switch (action.getType()) {
 
-            case "WRITE_FILE":
-                return fileTool.writeFile(
-                        action.getPath(),
-                        action.getContent()
-                );
+            case "WRITE_FILE" -> fileTool.writeFile(
+                    action.getPath(),
+                    action.getContent()
+            );
 
-            case "READ_FILE":
-                return fileTool.readFile(
-                        action.getPath()
-                );
+            case "READ_FILE" -> fileTool.readFile(
+                    action.getPath()
+            );
 
-            case "LIST_FILES":
-                return fileTool.listFiles(
-                        action.getPath()
-                );
+            case "LIST_FILES" -> fileTool.listFiles(
+                    action.getPath()
+            );
 
-            case "CREATE_FOLDER":
-                return fileTool.createFolder(
-                        action.getPath()
-                );
+            case "CREATE_FOLDER" -> fileTool.createFolder(
+                    action.getPath()
+            );
 
-            case "DELETE_FILE":
-                return fileTool.deleteFile(
-                        action.getPath()
-                );
+            case "DELETE_FILE" -> fileTool.deleteFile(
+                    action.getPath()
+            );
 
-            case "RUN_COMMAND":
-                return shellTool.runCommand(
-                        action.getCommand()
-                );
+            case "RUN_COMMAND" -> shellTool.runCommand(
+                    action.getCommand()
+            );
 
-            default:
-                return "Unknown action";
-        }
+            default -> "Unknown action";
+        };
     }
 }

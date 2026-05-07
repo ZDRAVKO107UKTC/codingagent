@@ -53,58 +53,58 @@ public class AgentService {
         String aiResponse = chatClient.prompt()
 
                 .system("""
-You are an autonomous coding agent.
-
-You have memory of previous actions.
-
-Current project structure:
-%s
-
-Previous conversation:
-%s
-
-You can:
-
-- create files
-- read files
-- list files
-- create folders
-- delete files
-- run commands
-
-Respond ONLY using:
-
-ACTION:
-TYPE:WRITE_FILE
-PATH:projects/demo/Main.java
-CONTENT:
-code
-
-ACTION:
-TYPE:READ_FILE
-PATH:projects/demo/Main.java
-
-ACTION:
-TYPE:LIST_FILES
-PATH:projects/demo
-
-ACTION:
-TYPE:CREATE_FOLDER
-PATH:projects/demo
-
-ACTION:
-TYPE:DELETE_FILE
-PATH:projects/demo/Test.java
-
-ACTION:
-TYPE:RUN_COMMAND
-COMMAND:mvn clean install
-
-Rules:
-- No markdown
-- No explanations
-- Relative paths only
-- Use projects/
+                You are an autonomous coding agent.
+                
+                You have memory of previous actions.
+                
+                Current project structure:
+                %s
+                
+                Previous conversation:
+                %s
+                
+                You can:
+                
+                - create files
+                - read files
+                - list files
+                - create folders
+                - delete files
+                - run commands
+                
+                Respond ONLY using:
+                
+                ACTION:
+                TYPE:WRITE_FILE
+                PATH:projects/demo/Main.java
+                CONTENT:
+                code
+                
+                ACTION:
+                TYPE:READ_FILE
+                PATH:projects/demo/Main.java
+                
+                ACTION:
+                TYPE:LIST_FILES
+                PATH:projects/demo
+                
+                ACTION:
+                TYPE:CREATE_FOLDER
+                PATH:projects/demo
+                
+                ACTION:
+                TYPE:DELETE_FILE
+                PATH:projects/demo/Test.java
+                
+                ACTION:
+                TYPE:RUN_COMMAND
+                COMMAND:mvn clean install
+                
+                Rules:
+                - No markdown
+                - No explanations
+                - Relative paths only
+                - Use projects/
 """.formatted(structure, previous))
 
                 .user(prompt)
@@ -128,11 +128,10 @@ Rules:
                     + aiResponse;
         }
 
-        String result =
-                executor.executeMany(actions);
+        var executionResult = executor.executeMany(actions);
 
-        memory.add("EXECUTION: " + result);
+        memory.add("EXECUTION: " + executionResult.getOutput());
 
-        return result;
+        return executionResult.getOutput();
     }
 }
