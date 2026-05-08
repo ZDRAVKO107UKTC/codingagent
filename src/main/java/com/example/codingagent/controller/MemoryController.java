@@ -3,6 +3,9 @@ package com.example.codingagent.controller;
 import com.example.codingagent.memory.ConversationMemory;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/memory")
 public class MemoryController {
@@ -17,9 +20,13 @@ public class MemoryController {
     }
 
     @GetMapping
-    public String getMemory() {
-
-        return memory.getContext();
+    public List<String> getMemory() {
+        String context = memory.getContext();
+        if (context == null || context.trim().isEmpty()) {
+            return List.of();
+        }
+        // Split the context into lines for better display
+        return Arrays.asList(context.split("\n"));
     }
 
     @DeleteMapping
