@@ -1,6 +1,6 @@
 package com.example.codingagent.controller;
 
-import com.example.codingagent.memory.ConversationMemory;
+import com.example.codingagent.memory.MemoryStore;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -9,12 +9,9 @@ import java.util.List;
 @RequestMapping("/api/memory")
 public class MemoryController {
 
-    private final ConversationMemory memory;
+    private final MemoryStore memory;
 
-    public MemoryController(
-            ConversationMemory memory
-    ) {
-
+    public MemoryController(MemoryStore memory) {
         this.memory = memory;
     }
 
@@ -25,9 +22,7 @@ public class MemoryController {
 
     @DeleteMapping
     public String clearMemory() {
-
         memory.clear();
-
         return "Memory cleared";
     }
 }

@@ -419,6 +419,36 @@
             color: var(--muted);
         }
 
+        .workspace-input {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 12px;
+            font: inherit;
+            font-size: 13px;
+            color: #f8f4ee;
+            background: rgba(0, 0, 0, 0.25);
+            outline: none;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .workspace-input:focus {
+            border-color: rgba(198, 93, 46, 0.6);
+            box-shadow: 0 0 0 3px rgba(198, 93, 46, 0.12);
+        }
+
+        .workspace-msg {
+            font-size: 12px;
+            margin-top: 8px;
+            min-height: 16px;
+            color: #34d399;
+        }
+
+        .workspace-msg.error {
+            color: #fb7185;
+        }
+
         @media (max-width: 960px) {
             .app-shell {
                 grid-template-columns: 1fr;
@@ -462,6 +492,13 @@
             <div class="title">Coding Agent</div>
             <div class="subtitle">One app, one port, one place to talk to the backend.</div>
         </div>
+
+        <section class="sidebar-card">
+            <h2>Working Directory</h2>
+            <input class="workspace-input" type="text" id="workspace-input" placeholder="Enter absolute path..." />
+            <button class="primary-btn" id="set-workspace-btn" type="button" style="width:100%">Set Workspace</button>
+            <div class="workspace-msg" id="workspace-msg"></div>
+        </section>
 
         <section class="sidebar-card">
             <h2>Backend Status</h2>
@@ -538,8 +575,10 @@
         memory: [],
         suggestions: [
             "List the files in the workspace",
-            "Read the pom.xml file",
             "Create a simple Java class in projects/demo",
+            "Search for TODO in projects/",
+            "Delete the projects/old folder",
+            "Move projects/demo/Old.java to projects/demo/New.java",
             "Run mvn test"
         ]
     };
@@ -558,7 +597,10 @@
         refreshBtn: document.getElementById("refresh-btn"),
         resetBtn: document.getElementById("reset-btn"),
         chatForm: document.getElementById("chat-form"),
-        suggestions: document.getElementById("suggestions")
+        suggestions: document.getElementById("suggestions"),
+        workspaceInput: document.getElementById("workspace-input"),
+        setWorkspaceBtn: document.getElementById("set-workspace-btn"),
+        workspaceMsg: document.getElementById("workspace-msg")
     };
 
     function formatTime(timestamp) {
@@ -693,12 +735,43 @@
             elements.workspaceValue.textContent = health.workspace || "Not configured";
             elements.modelValue.textContent = health.model || "Unknown";
             elements.memoryCountValue.textContent = String(health.memoryEntries ?? 0);
+            if (elements.workspaceInput.value === "") {
+                elements.workspaceInput.value = health.workspace || "";
+            }
         } catch (error) {
             setBackendStatus(false, "Backend unavailable");
             elements.workspaceValue.textContent = "Unavailable";
             elements.modelValue.textContent = "Unavailable";
             elements.memoryCountValue.textContent = "0";
             addSystemMessage("Could not reach the backend. Start the Spring Boot app and refresh.");
+        }
+    }
+
+    async function setWorkspace() {
+        const path = elements.workspaceInput.value.trim();
+        if (!path) {
+            elements.workspaceMsg.textContent = "Please enter a path.";
+            elements.workspaceMsg.className = "workspace-msg error";
+            return;
+        }
+        elements.setWorkspaceBtn.disabled = true;
+        elements.workspaceMsg.textContent = "";
+        elements.workspaceMsg.className = "workspace-msg";
+        try {
+            const result = await fetchJson("/api/workspace", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ path })
+            });
+            elements.workspaceInput.value = result.path;
+            elements.workspaceMsg.textContent = "Workspace set successfully.";
+            elements.workspaceMsg.className = "workspace-msg";
+            await refreshSidebar();
+        } catch (error) {
+            elements.workspaceMsg.textContent = error.message || "Failed to set workspace.";
+            elements.workspaceMsg.className = "workspace-msg error";
+        } finally {
+            elements.setWorkspaceBtn.disabled = false;
         }
     }
 
@@ -790,6 +863,7 @@
 
     elements.refreshBtn.addEventListener("click", refreshSidebar);
     elements.resetBtn.addEventListener("click", resetChat);
+    elements.setWorkspaceBtn.addEventListener("click", setWorkspace);
 
     renderSuggestions();
     renderMessages();

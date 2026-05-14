@@ -1,137 +1,90 @@
 package com.example.codingagent.parser;
 
+import com.example.codingagent.model.ActionType;
 import com.example.codingagent.model.AgentAction;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Component
-public class CommandParser {
+public class CommandParser implements ActionParser {
 
-    public List<AgentAction> parseMany(String response) {
-
+    @Override
+    public List<AgentAction> parse(String response) {
         List<AgentAction> actions = new ArrayList<>();
 
-        String[] blocks = response.split("(?=ACTION:)");
-
-        for (String block : blocks) {
-
+        for (String block : response.split("(?=ACTION:)")) {
             block = block.trim();
-
-            if (block.isBlank()) {
-                continue;
-            }
-
-            AgentAction action = new AgentAction();
-
-            if (block.contains("TYPE:WRITE_FILE")) {
-
-                action.setType("WRITE_FILE");
-
-                action.setPath(
-                        extract(block, "PATH:", "CONTENT:")
-                );
-
-                action.setContent(
-                        extractToEnd(block, "CONTENT:")
-                );
-
-                actions.add(action);
-            }
-
-            else if (block.contains("TYPE:READ_FILE")) {
-
-                action.setType("READ_FILE");
-
-                action.setPath(
-                        extractToEnd(block, "PATH:")
-                );
-
-                actions.add(action);
-            }
-
-            else if (block.contains("TYPE:LIST_FILES")) {
-
-                action.setType("LIST_FILES");
-
-                action.setPath(
-                        extractToEnd(block, "PATH:")
-                );
-
-                actions.add(action);
-            }
-
-            else if (block.contains("TYPE:CREATE_FOLDER")) {
-
-                action.setType("CREATE_FOLDER");
-
-                action.setPath(
-                        extractToEnd(block, "PATH:")
-                );
-
-                actions.add(action);
-            }
-
-            else if (block.contains("TYPE:DELETE_FILE")) {
-
-                action.setType("DELETE_FILE");
-
-                action.setPath(
-                        extractToEnd(block, "PATH:")
-                );
-
-                actions.add(action);
-            }
-
-            else if (block.contains("TYPE:RUN_COMMAND")) {
-
-                action.setType("RUN_COMMAND");
-
-                action.setCommand(
-                        extractToEnd(block, "COMMAND:")
-                );
-
-                actions.add(action);
-            }
+            if (block.isBlank()) continue;
+            parseBlock(block).ifPresent(actions::add);
         }
 
         return actions;
     }
 
-    private String extract(
-            String text,
-            String start,
-            String end
-    ) {
+    private Optional<AgentAction> parseBlock(String block) {
+        Optional<ActionType> typeOpt = extractType(block);
+        if (typeOpt.isEmpty()) return Optional.empty();
 
-        int startIndex = text.indexOf(start);
+        ActionType type = typeOpt.get();
 
-        int endIndex = text.indexOf(end);
+        AgentAction action = switch (type) {
+            case WRITE_FILE, APPEND_FILE -> AgentAction.builder(type)
+                    .path(extract(block, "PATH:", "CONTENT:"))
+                    .content(stripCodeFences(extractToEnd(block, "CONTENT:")))
+                    .build();
+            case READ_FILE, LIST_FILES, CREATE_FOLDER, DELETE_FILE, DELETE_FOLDER -> AgentAction.builder(type)
+                    .path(extractToEnd(block, "PATH:"))
+                    .build();
+            case MOVE_FILE, COPY_FILE -> AgentAction.builder(type)
+                    .source(extract(block, "SOURCE:", "DEST:"))
+                    .destination(extractToEnd(block, "DEST:"))
+                    .build();
+            case SEARCH_FILES -> AgentAction.builder(type)
+                    .path(extract(block, "PATH:", "QUERY:"))
+                    .query(extractToEnd(block, "QUERY:"))
+                    .build();
+            case RUN_COMMAND -> AgentAction.builder(type)
+                    .command(extractToEnd(block, "COMMAND:"))
+                    .build();
+        };
 
-        if (startIndex == -1 || endIndex == -1) {
-            return "";
-        }
-
-        return text.substring(
-                startIndex + start.length(),
-                endIndex
-        ).trim();
+        return Optional.of(action);
     }
 
-    private String extractToEnd(
-            String text,
-            String start
-    ) {
-
-        int startIndex = text.indexOf(start);
-
-        if (startIndex == -1) {
-            return "";
+    private Optional<ActionType> extractType(String block) {
+        for (ActionType type : ActionType.values()) {
+            if (block.contains("TYPE:" + type.name())) {
+                return Optional.of(type);
+            }
         }
+        return Optional.empty();
+    }
 
-        return text.substring(
-                startIndex + start.length()
-        ).trim();
+    private String extract(String text, String start, String end) {
+        int s = text.indexOf(start);
+        int e = text.indexOf(end);
+        if (s == -1 || e == -1 || e <= s) return "";
+        return text.substring(s + start.length(), e).trim();
+    }
+
+    private String extractToEnd(String text, String start) {
+        int s = text.indexOf(start);
+        if (s == -1) return "";
+        return text.substring(s + start.length()).trim();
+    }
+
+    /**
+     * Removes markdown code fences (```language ... ```) that LLMs sometimes
+     * add around code inside CONTENT blocks, which would corrupt the saved file.
+     */
+    private String stripCodeFences(String content) {
+        // Remove opening fence: ```java, ```xml, ```, etc.
+        String stripped = content.replaceAll("(?m)^```[a-zA-Z]*\\r?\\n?", "");
+        // Remove closing fence
+        stripped = stripped.replaceAll("(?m)^```\\s*$", "");
+        return stripped.trim();
     }
 }

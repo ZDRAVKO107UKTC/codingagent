@@ -1,24 +1,38 @@
 package com.example.codingagent.tools;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.example.codingagent.context.WorkspaceService;
+import com.example.codingagent.model.ActionType;
+import com.example.codingagent.model.AgentAction;
+import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Component
-public class ShellTool {
+public class ShellTool implements AgentTool {
 
-    private final Path workspacePath;
+    private final WorkspaceService workspaceService;
 
-    public ShellTool(@Value("${agent.workspace}") String workspace) {
-        this.workspacePath = Path.of(workspace).toAbsolutePath().normalize();
+    public ShellTool(WorkspaceService workspaceService) {
+        this.workspaceService = workspaceService;
     }
 
-    public String runCommand(String command) {
+    @Override
+    public Set<ActionType> supportedTypes() {
+        return EnumSet.of(ActionType.RUN_COMMAND);
+    }
 
+    @Override
+    public String execute(AgentAction action) {
+        return runCommand(action.command());
+    }
+
+    @Tool(description = "Run a shell command in the workspace directory and return its output")
+    public String runCommand(String command) {
         try {
             ProcessBuilder builder = new ProcessBuilder();
 
@@ -28,11 +42,10 @@ public class ShellTool {
                 builder.command("bash", "-lc", command);
             }
 
-            builder.directory(workspacePath.toFile());
+            builder.directory(workspaceService.getPath().toFile());
             builder.redirectErrorStream(true);
 
             Process process = builder.start();
-
             boolean finished = process.waitFor(60, TimeUnit.SECONDS);
 
             if (!finished) {
@@ -41,10 +54,8 @@ public class ShellTool {
             }
 
             String output;
-
             try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(process.getInputStream())
-            )) {
+                    new InputStreamReader(process.getInputStream()))) {
                 output = String.join("\n", reader.lines().toList());
             }
 

@@ -1,6 +1,5 @@
 package com.example.codingagent.context;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -8,40 +7,34 @@ import java.nio.file.*;
 import java.util.stream.Collectors;
 
 @Service
-public class ProjectContextService {
+public class ProjectContextService implements ContextProvider {
 
-    private final Path workspace;
+    private final WorkspaceService workspaceService;
 
-    public ProjectContextService(
-            @Value("${agent.workspace}") String workspace
-    ) {
-
-        this.workspace = Paths.get(workspace)
-                .toAbsolutePath()
-                .normalize();
+    public ProjectContextService(WorkspaceService workspaceService) {
+        this.workspaceService = workspaceService;
     }
 
+    @Override
     public String getProjectStructure() {
-
+        Path workspace = workspaceService.getPath();
         try {
-
             return Files.walk(workspace, 4)
                     .map(workspace::relativize)
                     .map(Path::toString)
                     .collect(Collectors.joining("\n"));
-
-        }
-        catch (IOException e) {
-
+        } catch (IOException e) {
             return "ERROR READING PROJECT STRUCTURE";
         }
     }
 
+    @Override
     public String getWorkspacePath() {
-        return workspace.toString();
+        return workspaceService.getPathString();
     }
 
+    @Override
     public boolean workspaceExists() {
-        return Files.exists(workspace) && Files.isDirectory(workspace);
+        return workspaceService.exists();
     }
 }

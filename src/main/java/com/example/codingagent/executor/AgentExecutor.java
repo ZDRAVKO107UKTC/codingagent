@@ -2,42 +2,33 @@ package com.example.codingagent.executor;
 
 import com.example.codingagent.model.AgentAction;
 import com.example.codingagent.model.ExecutionResult;
-import com.example.codingagent.tools.FileTool;
-import com.example.codingagent.tools.ShellTool;
+import com.example.codingagent.tools.ToolRegistry;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-public class AgentExecutor {
+public class AgentExecutor implements ActionExecutor {
 
-    private final FileTool fileTool;
-    private final ShellTool shellTool;
+    private final ToolRegistry toolRegistry;
 
-    public AgentExecutor(FileTool fileTool, ShellTool shellTool) {
-        this.fileTool = fileTool;
-        this.shellTool = shellTool;
+    public AgentExecutor(ToolRegistry toolRegistry) {
+        this.toolRegistry = toolRegistry;
     }
 
-    public ExecutionResult executeMany(List<AgentAction> actions) {
-
+    @Override
+    public ExecutionResult execute(List<AgentAction> actions) {
         StringBuilder result = new StringBuilder();
         boolean failed = false;
 
         for (AgentAction action : actions) {
-
-            result.append("=== ")
-                    .append(action.getType())
-                    .append(" ===\n");
-
-            String output = execute(action);
-
+            result.append("=== ").append(action.type()).append(" ===\n");
+            String output = dispatch(action);
             result.append(output).append("\n\n");
 
             if (output.contains("EXIT_CODE:") && !output.contains("EXIT_CODE:0")) {
                 failed = true;
             }
-
             if (output.startsWith("ERROR:")) {
                 failed = true;
             }
@@ -46,36 +37,9 @@ public class AgentExecutor {
         return new ExecutionResult(result.toString(), failed);
     }
 
-    private String execute(AgentAction action) {
-
-        return switch (action.getType()) {
-
-            case "WRITE_FILE" -> fileTool.writeFile(
-                    action.getPath(),
-                    action.getContent()
-            );
-
-            case "READ_FILE" -> fileTool.readFile(
-                    action.getPath()
-            );
-
-            case "LIST_FILES" -> fileTool.listFiles(
-                    action.getPath()
-            );
-
-            case "CREATE_FOLDER" -> fileTool.createFolder(
-                    action.getPath()
-            );
-
-            case "DELETE_FILE" -> fileTool.deleteFile(
-                    action.getPath()
-            );
-
-            case "RUN_COMMAND" -> shellTool.runCommand(
-                    action.getCommand()
-            );
-
-            default -> "Unknown action";
-        };
+    private String dispatch(AgentAction action) {
+        return toolRegistry.findTool(action.type())
+                .map(tool -> tool.execute(action))
+                .orElse("No tool registered for action: " + action.type());
     }
 }
