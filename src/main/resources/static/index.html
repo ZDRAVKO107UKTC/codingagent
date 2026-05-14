@@ -4,601 +4,799 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coding Agent</title>
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        
+        :root {
+            --bg: #f3efe7;
+            --panel: rgba(255, 255, 255, 0.88);
+            --panel-strong: #fffdf9;
+            --ink: #1f2933;
+            --muted: #5d6875;
+            --border: rgba(38, 57, 77, 0.12);
+            --accent: #c65d2e;
+            --accent-dark: #8f3c17;
+            --accent-soft: rgba(198, 93, 46, 0.14);
+            --success: #2f855a;
+            --shadow: 0 24px 60px rgba(31, 41, 51, 0.12);
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #f7f7f8;
-            color: #202123;
             margin: 0;
-            padding: 0;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            overflow: hidden;
+            min-height: 100vh;
+            font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(198, 93, 46, 0.16), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(47, 133, 90, 0.14), transparent 22%),
+                linear-gradient(145deg, #f6f1e8 0%, #ece6db 100%);
         }
-        
+
+        .app-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+        }
+
         .sidebar {
-            width: 260px;
-            background: #202123;
-            border-right: 1px solid #444654;
+            padding: 24px 20px;
+            border-right: 1px solid var(--border);
+            background: rgba(33, 41, 54, 0.94);
+            color: #f8f4ee;
             display: flex;
             flex-direction: column;
-            height: 100vh;
-            flex-shrink: 0;
+            gap: 20px;
         }
-        
-        .sidebar-header {
-            padding: 18px 16px;
-            border-bottom: 1px solid #444654;
-        }
-        
-        .new-chat-btn {
-            width: 100%;
-            padding: 12px;
-            background: transparent;
-            border: 1px solid #444654;
-            border-radius: 6px;
-            color: #ececf1;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
+
+        .brand {
             display: flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
             gap: 8px;
         }
-        
-        .new-chat-btn:hover {
-            background: #343541;
-            border-color: #6b21a8;
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(248, 244, 238, 0.7);
         }
-        
-        .chat-history {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px;
+
+        .title {
+            font-size: 28px;
+            line-height: 1.1;
+            font-weight: 700;
         }
-        
-        .chat-item {
-            padding: 12px 16px;
-            border-radius: 6px;
-            color: #ececf1;
-            cursor: pointer;
+
+        .subtitle {
             font-size: 14px;
-            margin-bottom: 2px;
-            transition: background 0.2s;
-            border: 1px solid transparent;
+            line-height: 1.6;
+            color: rgba(248, 244, 238, 0.78);
         }
-        
-        .chat-item:hover {
-            background: #343541;
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 18px;
+            backdrop-filter: blur(12px);
         }
-        
-        .chat-item.active {
-            background: #343541;
-            border-color: #6b21a8;
+
+        .sidebar-card h2 {
+            margin: 0 0 14px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(248, 244, 238, 0.68);
         }
-        
-        .main-content {
-            flex: 1;
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff7ec;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #f59e0b;
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.16);
+        }
+
+        .status-dot.online {
+            background: #34d399;
+            box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.14);
+        }
+
+        .status-dot.offline {
+            background: #fb7185;
+            box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.14);
+        }
+
+        .meta-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .meta-row {
+            display: grid;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: rgba(248, 244, 238, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .meta-value {
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            font: inherit;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary-btn,
+        .ghost-btn,
+        .suggestion-btn,
+        .send-btn {
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-weight: 600;
+        }
+
+        .primary-btn,
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, #d9824f 100%);
+            color: white;
+            box-shadow: 0 12px 24px rgba(198, 93, 46, 0.18);
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: #fff7ec;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .memory-list {
+            display: grid;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .memory-item,
+        .memory-empty {
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+            line-height: 1.5;
+            color: rgba(248, 244, 238, 0.84);
+        }
+
+        .memory-empty {
+            color: rgba(248, 244, 238, 0.6);
+            font-style: italic;
+        }
+
+        .main {
             display: flex;
             flex-direction: column;
-            background: white;
             min-width: 0;
-            width: 100%;
         }
-        
-        .chat-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #e5e5e5;
-            background: white;
-            flex-shrink: 0;
+
+        .main-header {
+            padding: 28px 32px 18px;
         }
-        
-        .chat-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #202123;
-            margin-bottom: 4px;
+
+        .header-card {
+            background: var(--panel);
+            border: 1px solid rgba(38, 57, 77, 0.08);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 24px;
+            display: grid;
+            gap: 14px;
         }
-        
-        .chat-subtitle {
-            font-size: 13px;
-            color: #6e6e80;
-            font-weight: 400;
+
+        .header-title {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.1;
         }
-        
+
+        .header-copy {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 780px;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .suggestion-btn {
+            background: rgba(198, 93, 46, 0.08);
+            color: var(--accent-dark);
+            border: 1px solid rgba(198, 93, 46, 0.16);
+        }
+
+        .chat {
+            flex: 1;
+            min-height: 0;
+            padding: 0 32px 20px;
+        }
+
+        .chat-card {
+            height: 100%;
+            min-height: 420px;
+            background: var(--panel-strong);
+            border: 1px solid rgba(38, 57, 77, 0.08);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
         .messages {
             flex: 1;
             overflow-y: auto;
-            padding: 24px;
-            background: white;
-            display: flex;
-            flex-direction: column;
+            padding: 28px;
+            display: grid;
+            gap: 18px;
+            background:
+                linear-gradient(180deg, rgba(198, 93, 46, 0.03) 0%, rgba(255, 255, 255, 0) 18%),
+                #fffdf9;
         }
-        
-        .messages::-webkit-scrollbar {
-            width: 8px;
+
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            max-width: 560px;
+            color: var(--muted);
+            line-height: 1.7;
         }
-        
-        .messages::-webkit-scrollbar-track {
-            background: #f7f7f8;
+
+        .empty-state h2 {
+            margin: 0 0 12px;
+            font-size: 30px;
+            color: var(--ink);
         }
-        
-        .messages::-webkit-scrollbar-thumb {
-            background: #c4c4c4;
-            border-radius: 4px;
-        }
-        
+
         .message {
-            margin-bottom: 24px;
-            max-width: 768px;
-            width: 100%;
-            animation: fadeIn 0.3s ease-out;
+            display: grid;
+            gap: 10px;
+            justify-items: start;
         }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .message.user {
+            justify-items: end;
         }
-        
-        .message-wrapper {
-            display: flex;
-            gap: 16px;
-            padding: 0 24px;
-            max-width: 768px;
-            margin: 0 auto;
-            width: 100%;
-        }
-        
-        .message-avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 2px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        
-        .user-avatar {
-            background: #6b21a8;
-            color: white;
-        }
-        
-        .ai-avatar {
-            background: #10a37f;
-            color: white;
-        }
-        
-        .message-content {
-            flex: 1;
-            line-height: 1.6;
-            font-size: 15px;
-            color: #202123;
+
+        .message-bubble {
+            max-width: min(820px, 100%);
+            border-radius: 22px;
+            padding: 16px 18px;
+            line-height: 1.65;
             white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid transparent;
         }
-        
-        .message-time {
-            font-size: 11px;
-            color: #6e6e80;
-            margin-top: 8px;
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #2d3748 0%, #1f2933 100%);
+            color: #fff7ec;
         }
-        
-        .input-area {
-            padding: 20px 24px;
-            background: white;
-            border-top: 1px solid #e5e5e5;
-            flex-shrink: 0;
+
+        .message.assistant .message-bubble {
+            background: #fff4ed;
+            border-color: rgba(198, 93, 46, 0.12);
         }
-        
-        .input-wrapper {
-            max-width: 768px;
-            margin: 0 auto;
-            position: relative;
+
+        .message.system .message-bubble {
+            background: #eef7f1;
+            border-color: rgba(47, 133, 90, 0.16);
+            color: #1f5137;
         }
-        
-        .input-container {
-            display: flex;
-            align-items: flex-end;
-            background: #f7f7f8;
-            border: 1px solid #d9d9e3;
-            border-radius: 12px;
-            padding: 12px 16px;
-            transition: all 0.2s;
+
+        .message-meta {
+            font-size: 12px;
+            color: var(--muted);
+            padding: 0 8px;
         }
-        
-        .input-container:focus-within {
-            border-color: #6b21a8;
-            box-shadow: 0 0 0 2px rgba(107, 33, 168, 0.1);
-        }
-        
-        input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            color: #202123;
-            font-size: 15px;
-            outline: none;
-            resize: none;
-            font-family: inherit;
-            line-height: 1.5;
-            max-height: 200px;
-        }
-        
-        input::placeholder {
-            color: #6e6e80;
-        }
-        
-        input:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        .send-btn {
-            padding: 8px 12px;
-            background: #6b21a8;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
-            margin-left: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .send-btn:hover:not(:disabled) {
-            background: #581c87;
-        }
-        
-        .send-btn:disabled {
-            background: #d9d9e3;
-            cursor: not-allowed;
-        }
-        
+
         .loading {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            color: #6e6e80;
-            font-size: 14px;
+            gap: 10px;
+            color: var(--muted);
             font-style: italic;
-            padding: 16px;
         }
-        
-        .loading-dots {
-            display: flex;
-            gap: 4px;
-        }
-        
-        .loading-dot {
+
+        .loading span {
             width: 8px;
             height: 8px;
-            background: #6b21a8;
-            border-radius: 50%;
-            animation: bounce 1.4s infinite ease-in-out both;
+            border-radius: 999px;
+            background: var(--accent);
+            animation: pulse 1.1s infinite ease-in-out;
         }
-        
-        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
-        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
-        
-        @keyframes bounce {
-            0%, 80%, 100% { transform: scale(0); }
-            40% { transform: scale(1); }
+
+        .loading span:nth-child(2) {
+            animation-delay: 0.15s;
         }
-        
-        .welcome-message {
-            text-align: center;
-            padding: 60px 20px;
-            color: #6e6e80;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 0;
+
+        .loading span:nth-child(3) {
+            animation-delay: 0.3s;
         }
-        
-        .welcome-title {
-            font-size: 32px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            color: #202123;
-            background: linear-gradient(135deg, #202123 0%, #6b21a8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+
+        @keyframes pulse {
+            0%, 80%, 100% {
+                transform: scale(0.55);
+                opacity: 0.45;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
-        
-        .welcome-subtitle {
-            font-size: 16px;
-            margin-bottom: 32px;
-            max-width: 600px;
-            line-height: 1.5;
+
+        .composer {
+            border-top: 1px solid rgba(38, 57, 77, 0.08);
+            padding: 22px 28px 28px;
+            background: rgba(255, 250, 244, 0.96);
         }
-        
-        .suggestions {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-            max-width: 800px;
-            margin: 0 auto;
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 14px;
+            align-items: end;
         }
-        
-        .suggestion-btn {
-            padding: 12px 16px;
-            background: white;
-            border: 1px solid #d9d9e3;
-            border-radius: 8px;
-            color: #202123;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s;
-        }
-        
-        .suggestion-btn:hover {
-            background: #f7f7f8;
-            border-color: #6b21a8;
-        }
-        
-        #app {
+
+        textarea {
             width: 100%;
-            height: 100%;
-            display: flex;
+            min-height: 68px;
+            max-height: 180px;
+            resize: vertical;
+            border-radius: 18px;
+            border: 1px solid rgba(38, 57, 77, 0.14);
+            padding: 16px 18px;
+            font: inherit;
+            color: var(--ink);
+            background: white;
+            outline: none;
+            box-shadow: inset 0 1px 3px rgba(31, 41, 51, 0.04);
+        }
+
+        textarea:focus {
+            border-color: rgba(198, 93, 46, 0.42);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        textarea:disabled,
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .composer-note {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 960px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-header,
+            .chat {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .header-card,
+            .chat-card {
+                border-radius: 20px;
+            }
+
+            .messages,
+            .composer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-    <div id="app">
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <button class="new-chat-btn" @click="newChat">
-                    <span>+</span> New Chat
-                </button>
-            </div>
-            <div class="chat-history">
-                <div 
-                    v-for="chat in chatHistory" 
-                    :key="chat.id"
-                    :class="['chat-item', { active: chat.id === activeChatId }]"
-                    @click="switchChat(chat.id)"
-                >
-                    {{ chat.title }}
-                </div>
-            </div>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="eyebrow">Spring Boot + Static UI</div>
+            <div class="title">Coding Agent</div>
+            <div class="subtitle">One app, one port, one place to talk to the backend.</div>
         </div>
-        
-        <div class="main-content">
-            <div class="chat-header">
-                <div class="chat-title">Coding Agent</div>
-                <div class="chat-subtitle">Made by Anev and Vasev</div>
-            </div>
-            
-            <div class="messages" ref="messagesContainer">
-                <div v-if="messages.length === 0" class="welcome-message">
-                    <div class="welcome-title">Hello! How can I help you today?</div>
-                    <div class="welcome-subtitle">I can assist with coding tasks, file operations, and project management</div>
-                    <div class="suggestions">
-                        <button 
-                            v-for="suggestion in suggestions" 
-                            :key="suggestion"
-                            class="suggestion-btn"
-                            @click="setSuggestion(suggestion)"
-                        >
-                            {{ suggestion }}
-                        </button>
-                    </div>
-                </div>
-                
-                <div v-for="message in messages" :key="message.id" class="message">
-                    <div class="message-wrapper">
-                        <div :class="['message-avatar', message.type === 'user' ? 'user-avatar' : 'ai-avatar']">
-                            {{ message.type === 'user' ? 'U' : 'AI' }}
-                        </div>
-                        <div class="message-content">
-                            <div v-if="message.type === 'loading'" class="loading">
-                                Thinking
-                                <div class="loading-dots">
-                                    <div class="loading-dot"></div>
-                                    <div class="loading-dot"></div>
-                                    <div class="loading-dot"></div>
-                                </div>
-                            </div>
-                            <div v-else>
-                                {{ message.content }}
-                                <div class="message-time">{{ formatTime(message.timestamp) }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="input-area">
-                <div class="input-wrapper">
-                    <div class="input-container">
-                        <input 
-                            v-model="inputMessage"
-                            type="text" 
-                            placeholder="Ask me to create files, read files, or run commands..."
-                            @keypress.enter="sendMessage"
-                            :disabled="isLoading"
-                            ref="messageInput"
-                        >
-                        <button 
-                            @click="sendMessage"
-                            :disabled="!inputMessage.trim() || isLoading"
-                            class="send-btn"
-                        >
-                            Send
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <script>
-        // Check if Vue is loaded
-        if (typeof Vue === 'undefined') {
-            console.error('Vue.js is not loaded');
-            document.body.innerHTML = '<div style="padding: 20px; font-family: Arial, sans-serif;">Error: Vue.js failed to load. Please check your internet connection and refresh the page.</div>';
-        } else {
-            console.log('Vue.js loaded successfully');
-            
-            const { createApp } = Vue;
-            
-            createApp({
-            data() {
-                return {
-                    messages: [],
-                    inputMessage: '',
-                    isLoading: false,
-                    activeChatId: 1,
-                    messageId: 1,
-                    chatHistory: [
-                        { id: 1, title: 'Current Conversation' },
-                        { id: 2, title: 'Previous coding session' },
-                        { id: 3, title: 'Java project setup' },
-                        { id: 4, title: 'Debugging help' }
-                    ],
-                    suggestions: [
-                        'Create a Java file',
-                        'Read the pom.xml file',
-                        'List project files',
-                        'Run compile command'
-                    ]
-                }
-            },
-            mounted() {
-                this.$refs.messageInput.focus();
-            },
-            methods: {
-                async sendMessage() {
-                    if (!this.inputMessage.trim() || this.isLoading) return;
-                    
-                    const userMessage = this.inputMessage;
-                    this.inputMessage = '';
-                    this.isLoading = true;
-                    
-                    // Add user message
-                    this.addMessage('user', userMessage);
-                    
-                    // Add loading message
-                    const loadingId = this.addMessage('loading', '');
-                    
-                    // Scroll to bottom
-                    this.$nextTick(() => {
-                        this.scrollToBottom();
-                    });
-                    
-                    try {
-                        // Call the real backend API
-                        const response = await fetch('/api/agent', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ prompt: userMessage })
-                        });
-                        
-                        const result = await response.text();
-                        
-                        // Remove loading message
-                        this.removeMessage(loadingId);
-                        
-                        // Add AI response
-                        this.addMessage('ai', result);
-                        
-                    } catch (error) {
-                        console.error('Error sending message:', error);
-                        
-                        // Remove loading message
-                        this.removeMessage(loadingId);
-                        
-                        // Add error message
-                        this.addMessage('ai', 'Error: Failed to communicate with the agent. Please make sure the backend is running and Ollama is available.');
-                    } finally {
-                        this.isLoading = false;
-                        this.$refs.messageInput.focus();
-                        
-                        // Scroll to bottom
-                        this.$nextTick(() => {
-                            this.scrollToBottom();
-                        });
-                    }
-                },
-                
-                addMessage(type, content) {
-                    const message = {
-                        id: this.messageId++,
-                        type: type,
-                        content: content,
-                        timestamp: new Date().toISOString()
-                    };
-                    this.messages.push(message);
-                    return message.id;
-                },
-                
-                removeMessage(id) {
-                    const index = this.messages.findIndex(msg => msg.id === id);
-                    if (index !== -1) {
-                        this.messages.splice(index, 1);
-                    }
-                },
-                
-                setSuggestion(text) {
-                    this.inputMessage = text;
-                    this.$refs.messageInput.focus();
-                },
-                
-                newChat() {
-                    this.messages = [];
-                    this.inputMessage = '';
-                    this.$refs.messageInput.focus();
-                },
-                
-                switchChat(chatId) {
-                    this.activeChatId = chatId;
-                    this.newChat();
-                },
-                
-                formatTime(timestamp) {
-                    return new Date(timestamp).toLocaleTimeString();
-                },
-                
-                scrollToBottom() {
-                    const container = this.$refs.messagesContainer;
-                    if (container) {
-                        container.scrollTop = container.scrollHeight;
-                    }
-                }
-            },
-            watch: {
-                messages() {
-                    this.$nextTick(() => {
-                        this.scrollToBottom();
-                    });
-                }
-            }
-        }).mount('#app');
+        <section class="sidebar-card">
+            <h2>Backend Status</h2>
+            <div class="status-pill">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-label">Checking connection...</span>
+            </div>
+            <div class="meta-list">
+                <div class="meta-row">
+                    <div class="meta-label">Workspace</div>
+                    <div class="meta-value" id="workspace-value">Loading...</div>
+                </div>
+                <div class="meta-row">
+                    <div class="meta-label">Model</div>
+                    <div class="meta-value" id="model-value">Loading...</div>
+                </div>
+                <div class="meta-row">
+                    <div class="meta-label">Memory Entries</div>
+                    <div class="meta-value" id="memory-count-value">0</div>
+                </div>
+            </div>
+            <div class="sidebar-actions">
+                <button class="primary-btn" id="refresh-btn" type="button">Refresh Status</button>
+                <button class="ghost-btn" id="reset-btn" type="button">New Chat</button>
+            </div>
+        </section>
+
+        <section class="sidebar-card">
+            <h2>Conversation Memory</h2>
+            <div class="memory-list" id="memory-list">
+                <div class="memory-empty">No memory yet. Send a prompt to populate the backend context.</div>
+            </div>
+        </section>
+    </aside>
+
+    <main class="main">
+        <header class="main-header">
+            <section class="header-card">
+                <div class="header-title">Frontend wired directly to the Spring API</div>
+                <div class="header-copy">
+                    The page now talks to the backend for live agent replies, health information, and conversation memory. Use the suggestions below or send your own prompt.
+                </div>
+                <div class="suggestions" id="suggestions"></div>
+            </section>
+        </header>
+
+        <section class="chat">
+            <div class="chat-card">
+                <div class="messages" id="messages">
+                    <div class="empty-state" id="empty-state">
+                        <h2>Ask the coding agent to do real work</h2>
+                        <div>It can read files, create files, list project contents, and run commands inside the configured workspace.</div>
+                    </div>
+                </div>
+
+                <div class="composer">
+                    <form id="chat-form">
+                        <div class="input-row">
+                            <textarea id="prompt-input" placeholder="Ask me to read a file, create code, or run a command in the workspace..."></textarea>
+                            <button class="send-btn" id="send-btn" type="submit">Send Prompt</button>
+                        </div>
+                    </form>
+                    <div class="composer-note" id="composer-note">Press <code>Ctrl+Enter</code> to send. The frontend calls <code>/api/agent</code> and the sidebar refreshes from <code>/api/agent/health</code> and <code>/api/memory</code>.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const state = {
+        isLoading: false,
+        messages: [],
+        memory: [],
+        suggestions: [
+            "List the files in the workspace",
+            "Read the pom.xml file",
+            "Create a simple Java class in projects/demo",
+            "Run mvn test"
+        ]
+    };
+
+    const elements = {
+        statusDot: document.getElementById("status-dot"),
+        statusLabel: document.getElementById("status-label"),
+        workspaceValue: document.getElementById("workspace-value"),
+        modelValue: document.getElementById("model-value"),
+        memoryCountValue: document.getElementById("memory-count-value"),
+        memoryList: document.getElementById("memory-list"),
+        messages: document.getElementById("messages"),
+        emptyState: document.getElementById("empty-state"),
+        promptInput: document.getElementById("prompt-input"),
+        sendBtn: document.getElementById("send-btn"),
+        refreshBtn: document.getElementById("refresh-btn"),
+        resetBtn: document.getElementById("reset-btn"),
+        chatForm: document.getElementById("chat-form"),
+        suggestions: document.getElementById("suggestions")
+    };
+
+    function formatTime(timestamp) {
+        return new Date(timestamp).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function setLoading(loading) {
+        state.isLoading = loading;
+        elements.promptInput.disabled = loading;
+        elements.sendBtn.disabled = loading;
+        elements.sendBtn.textContent = loading ? "Working..." : "Send Prompt";
+    }
+
+    function renderSuggestions() {
+        elements.suggestions.innerHTML = "";
+
+        state.suggestions.forEach((suggestion) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "suggestion-btn";
+            button.textContent = suggestion;
+            button.addEventListener("click", () => {
+                elements.promptInput.value = suggestion;
+                elements.promptInput.focus();
+            });
+            elements.suggestions.appendChild(button);
+        });
+    }
+
+    function renderMessages() {
+        elements.messages.innerHTML = "";
+
+        if (state.messages.length === 0) {
+            elements.messages.appendChild(elements.emptyState);
+            return;
         }
-    </script>
+
+        state.messages.forEach((message) => {
+            const messageRow = document.createElement("div");
+            messageRow.className = "message " + message.role;
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+
+            if (message.loading) {
+                bubble.innerHTML = '<div class="loading">Thinking<span></span><span></span><span></span></div>';
+            } else {
+                bubble.textContent = message.content;
+            }
+
+            const meta = document.createElement("div");
+            meta.className = "message-meta";
+            meta.textContent = message.loading ? "Agent is working..." : formatTime(message.timestamp);
+
+            messageRow.appendChild(bubble);
+            messageRow.appendChild(meta);
+            elements.messages.appendChild(messageRow);
+        });
+
+        elements.messages.scrollTop = elements.messages.scrollHeight;
+    }
+
+    function renderMemory() {
+        elements.memoryList.innerHTML = "";
+        elements.memoryCountValue.textContent = String(state.memory.length);
+
+        if (state.memory.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "memory-empty";
+            empty.textContent = "No memory yet. Send a prompt to populate the backend context.";
+            elements.memoryList.appendChild(empty);
+            return;
+        }
+
+        state.memory.slice().reverse().forEach((entry) => {
+            const item = document.createElement("div");
+            item.className = "memory-item";
+            item.textContent = entry;
+            elements.memoryList.appendChild(item);
+        });
+    }
+
+    function addMessage(role, content, options = {}) {
+        const message = {
+            id: crypto.randomUUID(),
+            role,
+            content,
+            loading: options.loading ?? false,
+            timestamp: options.timestamp ?? new Date().toISOString()
+        };
+
+        state.messages.push(message);
+        renderMessages();
+        return message.id;
+    }
+
+    function removeMessage(id) {
+        state.messages = state.messages.filter((message) => message.id !== id);
+        renderMessages();
+    }
+
+    function setBackendStatus(isOnline, label) {
+        elements.statusLabel.textContent = label;
+        elements.statusDot.classList.remove("online", "offline");
+        elements.statusDot.classList.add(isOnline ? "online" : "offline");
+    }
+
+    async function fetchJson(url, options = {}) {
+        const response = await fetch(url, options);
+        const contentType = response.headers.get("content-type") || "";
+        const payload = contentType.includes("application/json")
+            ? await response.json()
+            : await response.text();
+
+        if (!response.ok) {
+            const message = typeof payload === "string"
+                ? payload
+                : payload.error || "Request failed.";
+            throw new Error(message);
+        }
+
+        return payload;
+    }
+
+    async function loadHealth() {
+        try {
+            const health = await fetchJson("/api/agent/health");
+            setBackendStatus(true, "Backend connected");
+            elements.workspaceValue.textContent = health.workspace || "Not configured";
+            elements.modelValue.textContent = health.model || "Unknown";
+            elements.memoryCountValue.textContent = String(health.memoryEntries ?? 0);
+        } catch (error) {
+            setBackendStatus(false, "Backend unavailable");
+            elements.workspaceValue.textContent = "Unavailable";
+            elements.modelValue.textContent = "Unavailable";
+            elements.memoryCountValue.textContent = "0";
+            addSystemMessage("Could not reach the backend. Start the Spring Boot app and refresh.");
+        }
+    }
+
+    async function loadMemory() {
+        try {
+            state.memory = await fetchJson("/api/memory");
+            renderMemory();
+        } catch (error) {
+            state.memory = [];
+            renderMemory();
+        }
+    }
+
+    async function refreshSidebar() {
+        await Promise.all([loadHealth(), loadMemory()]);
+    }
+
+    function addSystemMessage(content) {
+        const lastMessage = state.messages[state.messages.length - 1];
+
+        if (lastMessage && lastMessage.role === "system" && lastMessage.content === content) {
+            return;
+        }
+
+        addMessage("system", content);
+    }
+
+    async function sendPrompt(prompt) {
+        if (!prompt || state.isLoading) {
+            return;
+        }
+
+        setLoading(true);
+        addMessage("user", prompt);
+        const loadingId = addMessage("assistant", "", { loading: true });
+
+        try {
+            const response = await fetchJson("/api/agent", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ prompt })
+            });
+
+            removeMessage(loadingId);
+            addMessage("assistant", response.reply || "The backend returned no content.");
+            state.memory = Array.isArray(response.memory) ? response.memory : [];
+            renderMemory();
+            await loadHealth();
+        } catch (error) {
+            removeMessage(loadingId);
+            addMessage("assistant", "Request failed: " + error.message);
+        } finally {
+            setLoading(false);
+            elements.promptInput.focus();
+        }
+    }
+
+    async function resetChat() {
+        try {
+            await fetchJson("/api/memory", { method: "DELETE" });
+        } catch (error) {
+            addSystemMessage("The UI cleared locally, but the backend memory could not be reset.");
+        }
+
+        state.messages = [];
+        state.memory = [];
+        renderMessages();
+        renderMemory();
+        await loadHealth();
+        elements.promptInput.value = "";
+        elements.promptInput.focus();
+    }
+
+    elements.chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const prompt = elements.promptInput.value.trim();
+        elements.promptInput.value = "";
+        await sendPrompt(prompt);
+    });
+
+    elements.promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            elements.chatForm.requestSubmit();
+        }
+    });
+
+    elements.refreshBtn.addEventListener("click", refreshSidebar);
+    elements.resetBtn.addEventListener("click", resetChat);
+
+    renderSuggestions();
+    renderMessages();
+    renderMemory();
+    refreshSidebar().then(() => {
+        elements.promptInput.focus();
+    });
+</script>
 </body>
 </html>

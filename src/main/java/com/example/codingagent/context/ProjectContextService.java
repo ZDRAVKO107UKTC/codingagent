@@ -36,4 +36,12 @@ public class ProjectContextService {
             return "ERROR READING PROJECT STRUCTURE";
         }
     }
+
+    public String getWorkspacePath() {
+        return workspace.toString();
+    }
+
+    public boolean workspaceExists() {
+        return Files.exists(workspace) && Files.isDirectory(workspace);
+    }
 }

@@ -5,11 +5,13 @@ import com.example.codingagent.executor.AgentExecutor;
 import com.example.codingagent.memory.ConversationMemory;
 import com.example.codingagent.model.AgentAction;
 import com.example.codingagent.parser.CommandParser;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class AgentService {
 
@@ -42,7 +44,7 @@ public class AgentService {
         this.projectContext = projectContext;
     }
 
-    public String run(String prompt) throws Exception {
+    public String run(String prompt) {
 
         String structure =
                 projectContext.getProjectStructure();
@@ -117,7 +119,7 @@ public class AgentService {
 
         memory.add("AI: " + aiResponse);
 
-        System.out.println(aiResponse);
+        log.info("AI response: {}", aiResponse);
 
         List<AgentAction> actions =
                 parser.parseMany(aiResponse);

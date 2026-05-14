@@ -52,7 +52,7 @@ public class WorkflowService {
         return describeWorkflow(workflow);
     }
 
-    public String executeNextStep() throws Exception {
+    public String executeNextStep() {
 
         WorkflowState workflow = workflowMemory.getCurrentWorkflow();
 
@@ -152,7 +152,7 @@ public class WorkflowService {
                 """.formatted(step.getDescription(), result);
     }
 
-    public String executeAllSteps() throws Exception {
+    public String executeAllSteps() {
 
         StringBuilder result = new StringBuilder();
 

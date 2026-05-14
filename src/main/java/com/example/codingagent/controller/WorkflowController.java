@@ -4,7 +4,7 @@ import com.example.codingagent.dto.AgentRequest;
 import com.example.codingagent.workflow.WorkflowService;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/workflows")
@@ -17,17 +17,8 @@ public class WorkflowController {
     }
 
     @GetMapping
-    public List<Map<String, Object>> getWorkflows() {
-        // Return a list of available workflows
-        List<Map<String, Object>> workflows = new ArrayList<>();
-        
-        Map<String, Object> demoWorkflow = new HashMap<>();
-        demoWorkflow.put("id", "demo-workflow");
-        demoWorkflow.put("name", "Demo Workflow");
-        demoWorkflow.put("description", "A demonstration workflow for testing purposes");
-        workflows.add(demoWorkflow);
-        
-        return workflows;
+    public Map<String, String> getWorkflowStatus() {
+        return Map.of("status", workflowService.getStatus());
     }
 
     @PostMapping("/start")
@@ -36,12 +27,12 @@ public class WorkflowController {
     }
 
     @PostMapping("/next")
-    public String next() throws Exception {
+    public String next() {
         return workflowService.executeNextStep();
     }
 
     @PostMapping("/run")
-    public String runAll() throws Exception {
+    public String runAll() {
         return workflowService.executeAllSteps();
     }
 

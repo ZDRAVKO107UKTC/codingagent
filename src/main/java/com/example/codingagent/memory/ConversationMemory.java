@@ -10,21 +10,26 @@ public class ConversationMemory {
 
     private final List<String> history = new ArrayList<>();
 
-    public void add(String message) {
-
+    public synchronized void add(String message) {
         history.add(message);
-
         if (history.size() > 30) {
             history.remove(0);
         }
     }
 
-    public String getContext() {
-
+    public synchronized String getContext() {
         return String.join("\n", history);
     }
 
-    public void clear() {
+    public synchronized List<String> getHistory() {
+        return List.copyOf(history);
+    }
+
+    public synchronized int size() {
+        return history.size();
+    }
+
+    public synchronized void clear() {
         history.clear();
     }
 }
