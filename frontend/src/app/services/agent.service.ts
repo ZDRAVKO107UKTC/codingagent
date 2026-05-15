@@ -1,0 +1,36 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { AgentResponse, HealthResponse, WorkspaceInfo } from '../models/index';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AgentService {
+  
+  constructor(private http: HttpClient) { }
+
+  runAgent(prompt: string): Observable<AgentResponse> {
+    return this.http.post<AgentResponse>('/api/agent', { prompt });
+  }
+
+  getHealth(): Observable<HealthResponse> {
+    return this.http.get<HealthResponse>('/api/agent/health');
+  }
+
+  getWorkspace(): Observable<WorkspaceInfo> {
+    return this.http.get<WorkspaceInfo>('/api/workspace');
+  }
+
+  setWorkspace(path: string): Observable<any> {
+    return this.http.post('/api/workspace', { path });
+  }
+
+  getMemory(): Observable<string[]> {
+    return this.http.get<string[]>('/api/memory');
+  }
+
+  clearMemory(): Observable<any> {
+    return this.http.delete('/api/memory');
+  }
+}

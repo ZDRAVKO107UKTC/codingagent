@@ -1,0 +1,38 @@
+<div class="message" [ngClass]="'message-' + message.author">
+  <div class="message-content">
+    <div class="message-avatar">
+      {{ message.author === 'user' ? 'U' : 'A' }}
+    </div>
+    <div class="message-text">
+      <ng-container *ngIf="message.isLoading; then loading else content"></ng-container>
+      <ng-template #loading>
+        <div class="loading">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </ng-template>
+      <ng-template #content>
+        <div *ngFor="let part of getTextParts()" [ngClass]="isCodeBlockPlaceholder(part) ? 'code-block-container' : 'text-part'">
+          <ng-container *ngIf="!isCodeBlockPlaceholder(part); else codeBlock">
+            {{ part }}
+          </ng-container>
+          <ng-template #codeBlock>
+            <div class="code-block-wrapper" *ngIf="getCodeBlockIndex(part) >= 0 && codeBlocks[getCodeBlockIndex(part)]">
+              <div class="code-block-header">
+                <span class="language">{{ codeBlocks[getCodeBlockIndex(part)].language }}</span>
+                <button class="copy-btn" (click)="onCopyCode(codeBlocks[getCodeBlockIndex(part)].code)" title="Copy">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                    <rect x="8" y="2" width="8" height="4"></rect>
+                  </svg>
+                </button>
+              </div>
+              <pre class="code-block"><code [innerHTML]="codeBlocks[getCodeBlockIndex(part)].highlighted | safeHtml"></code></pre>
+            </div>
+          </ng-template>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
