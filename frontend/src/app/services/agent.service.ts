@@ -1,14 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AgentResponse, HealthResponse, WorkspaceInfo } from '../models/index';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AgentService {
-  
-  constructor(private http: HttpClient) { }
+  private readonly http = inject(HttpClient);
 
   runAgent(prompt: string): Observable<AgentResponse> {
     return this.http.post<AgentResponse>('/api/agent', { prompt });
@@ -22,7 +21,7 @@ export class AgentService {
     return this.http.get<WorkspaceInfo>('/api/workspace');
   }
 
-  setWorkspace(path: string): Observable<any> {
+  setWorkspace(path: string): Observable<unknown> {
     return this.http.post('/api/workspace', { path });
   }
 
