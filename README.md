@@ -1,6 +1,6 @@
 # Coding Agent
 
-A self-contained AI coding assistant built with **Spring Boot 3.5**, **Spring AI 1.0**, and a local **Ollama** model. The agent reads a user prompt, generates structured file and shell actions, executes them inside a sandboxed workspace directory, and streams results back to a built-in web UI — all on a single port, no external services required.
+A self-contained AI coding assistant built with **Spring Boot 4.2**, **Spring AI 2.1**, and a local **Ollama** model. The agent reads a user prompt, generates structured file and shell actions, executes them inside a sandboxed workspace directory, and streams results back to a built-in web UI — all on a single port, no external services required.
 
 ---
 
@@ -19,9 +19,9 @@ A self-contained AI coding assistant built with **Spring Boot 3.5**, **Spring AI
 
 | Layer | Technology |
 |---|---|
-| Runtime | Java 21 |
-| Framework | Spring Boot 3.5 |
-| AI integration | Spring AI 1.0 (Ollama) |
+| Runtime | Java 25 |
+| Framework | Spring Boot 4.2 |
+| AI integration | Spring AI 2.1 (Ollama) |
 | LLM | `qwen2.5-coder:7b` (local, via Ollama) |
 | Build | Maven |
 | Utilities | Lombok |
@@ -30,7 +30,7 @@ A self-contained AI coding assistant built with **Spring Boot 3.5**, **Spring AI
 
 ## Prerequisites
 
-1. **Java 21+**
+1. **Java 25+**
 2. **Maven** (or use the included `mvnw` wrapper)
 3. **Ollama** running locally — [install guide](https://ollama.com)
 4. The model pulled:

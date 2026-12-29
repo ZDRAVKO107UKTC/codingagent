@@ -14,7 +14,7 @@ A modern Angular frontend for the CodingAgent Spring Boot backend, designed with
 
 ## Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 24+ and npm
 - Angular CLI 18+
 
 ## Installation
