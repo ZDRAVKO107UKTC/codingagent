@@ -3,12 +3,12 @@ package com.example.codingagent;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class CodingagentApplicationTests {
 
-    @MockBean
+    @MockitoBean
     OllamaChatModel ollamaChatModel;
 
     @Test
