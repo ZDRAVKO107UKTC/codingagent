@@ -29,7 +29,8 @@ export class AgentService {
     return this.http.get<string[]>('/api/memory');
   }
 
-  clearMemory(): Observable<any> {
-    return this.http.delete('/api/memory');
+  clearMemory(): Observable<string> {
+    // The backend answers with plain text, which the default JSON parser would reject.
+    return this.http.delete('/api/memory', { responseType: 'text' });
   }
 }
